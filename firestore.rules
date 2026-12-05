@@ -138,7 +138,9 @@ service cloud.firestore {
         && request.resource.data.expira <= request.time + duration.value(8, 'd');
       allow update: if ehDono(grupo(resource.data.grupoId))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nomeDoGrupo']);
-      allow delete: if resource == null || ehDono(grupo(resource.data.grupoId));
+      allow delete: if resource == null
+        || (logado() && resource.data.criadoPor == request.auth.uid)
+        || ehDono(grupo(resource.data.grupoId));
     }
   }
 }
