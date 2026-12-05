@@ -51,3 +51,11 @@ export function problemaNosNomes(nomes: string[]): string {
   if (limpos.length < MIN_JOGADORES || limpos.length > MAX_JOGADORES) return `O jogo é de ${MIN_JOGADORES} a ${MAX_JOGADORES}.`
   return ''
 }
+
+/** Para o ranking dos jogos avulsos: cada nome é uma pessoa, escrito como na última vez. */
+export function jogadoresDoHistorico(historico: Resultado[], dividas: DividasAvulsas) {
+  const nomes = new Map<string, string>()
+  const emOrdem = [...historico].sort((a, b) => a.data.localeCompare(b.data))
+  emOrdem.forEach((r) => r.jogadores.forEach((j) => nomes.set(j.id, j.nomeUsado)))
+  return [...nomes].map(([id, nome]) => ({ id, nome, apelidos: [] as string[], divida: dividas[id]?.divida ?? 0 }))
+}
