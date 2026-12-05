@@ -230,3 +230,19 @@
   border-radius: 99px;
   background: var(--vermelho);
 }
+
+.botao.arquivo {
+  position: relative;
+  cursor: pointer;
+}
+
+.arquivo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.arquivo:focus-within {
+  outline: 2px solid var(--vermelho);
+}

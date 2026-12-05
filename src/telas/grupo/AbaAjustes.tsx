@@ -8,6 +8,7 @@ import { db } from '../../dados/firebase.ts'
 import { apagarGrupo, mudarMinimo, perdoarDividas, renomearGrupo, tirarMembro, TAMANHO_DO_NOME_DO_GRUPO, type Conta, type Grupo } from '../../dados/grupos.ts'
 import type { JogoDoGrupo } from '../../dados/jogos.ts'
 import { ehOUnicoDono, type JogadorDoGrupo } from '../../jogo/grupo.ts'
+import { Copia } from './Copia.tsx'
 
 interface Props {
   grupo: Grupo
@@ -16,7 +17,7 @@ interface Props {
   jogos: JogoDoGrupo[]
 }
 
-export function AbaAjustes({ grupo, conta, jogadores }: Props) {
+export function AbaAjustes({ grupo, conta, jogadores, jogos }: Props) {
   const [recado, setRecado] = useState('')
   const navegar = useNavigate()
   const ehDono = grupo.donos.includes(conta.uid)
@@ -98,6 +99,7 @@ export function AbaAjustes({ grupo, conta, jogadores }: Props) {
           >
             Perdoar todas as dívidas
           </BotaoDoisToques>
+          <Copia grupo={grupo} conta={conta} jogadores={jogadores} jogos={jogos} aoAvisar={setRecado} />
         </section>
       )}
 
