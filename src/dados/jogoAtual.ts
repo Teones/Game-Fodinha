@@ -2,6 +2,7 @@
 import { atualizarDividas, type DividasAvulsas } from '../jogo/avulso.ts'
 import { montarResultado, temEmpate, type Desempate, type Resultado } from '../jogo/fim.ts'
 import { novaPartida, type Andamento, type Participante } from '../jogo/regras.ts'
+import { enfileirar } from './fila.ts'
 import { gravar, ler, useLocal } from './local.ts'
 
 export type Destino =
@@ -75,6 +76,9 @@ export function encerrar(desempate?: Desempate): void {
   if (jogo.destino.tipo === 'avulso') {
     gravar('dividas', atualizarDividas(lerDividasAvulsas(), resultado))
     gravar('historico', [...ler('historico', SEM_HISTORICO), resultado])
+  } else {
+    const { grupoId, grupoNome, minJogadores, uid } = jogo.destino
+    enfileirar({ grupoId, grupoNome, minJogadores, uid, resultado, situacao: 'esperando' })
   }
   gravar('fim', { resultado, destino: jogo.destino })
   gravar('jogo', null)
