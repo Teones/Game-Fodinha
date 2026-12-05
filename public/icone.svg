@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="125 -2 460 460">
+<rect x="125" y="-2" width="460" height="460" rx="96" fill="#f6f3ee"/>
+<defs><clipPath id="u"><polygon points="170,60 480,60 480,215 170,300"/></clipPath><clipPath id="l"><polygon points="170,300 480,215 480,420 170,420"/></clipPath></defs>
+<g transform="translate(-14 -6)">
+<text x="212" y="152" text-anchor="middle" font-family="'Space Grotesk', Arial, sans-serif" font-weight="700" font-size="66" fill="#141210">4</text>
+<g fill="#141210" clip-path="url(#u)"><circle cx="320" cy="170" r="62"/><circle cx="250" cy="262" r="62"/><circle cx="390" cy="262" r="62"/><circle cx="320" cy="238" r="40"/><path d="M320,230 L296,350 L344,350Z"/></g>
+<g transform="translate(14 12)"><g fill="#141210" clip-path="url(#l)"><circle cx="320" cy="170" r="62"/><circle cx="250" cy="262" r="62"/><circle cx="390" cy="262" r="62"/><circle cx="320" cy="238" r="40"/><path d="M320,230 L296,350 L344,350Z"/></g></g>
+<line x1="176" y1="298" x2="478" y2="214" stroke="#e0402f" stroke-width="9" stroke-linecap="round"/>
+<g transform="translate(508 284) rotate(17)"><rect x="-37" y="-104" width="74" height="104" rx="11" fill="#fff" stroke="#141210" stroke-width="5"/><text x="0" y="-46" text-anchor="middle" font-family="'Space Grotesk', Arial, sans-serif" font-weight="700" font-size="54" fill="#e0402f">4</text><path d="M0,-35 L11,-20 L0,-5 L-11,-20Z" fill="#e0402f"/></g>
+</g></svg>
