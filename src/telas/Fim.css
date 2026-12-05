@@ -1,0 +1,220 @@
+.cabecalho.centralizado {
+  justify-content: center;
+  min-height: 66px;
+}
+
+.rolagem.fim {
+  gap: 16px;
+  padding-top: 10px;
+}
+
+.empate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  text-align: center;
+}
+
+.empate p {
+  max-width: 300px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--texto-3);
+}
+
+.empate .botao {
+  align-self: stretch;
+}
+
+.botao.principal.cinza {
+  background: var(--botao);
+}
+
+.anuncio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.anuncio h1 {
+  max-width: 330px;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.anuncio p {
+  font-size: 15px;
+  color: var(--texto-2);
+}
+
+.reis {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 0 4px;
+}
+
+.carta-rei {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 130px;
+  height: 182px;
+  padding: 0 8px;
+  border-radius: 14px;
+  background: var(--creme);
+  color: var(--fundo);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.carta-rei.menor {
+  width: 104px;
+  height: 150px;
+}
+
+.carta-rei .letra {
+  font-size: 64px;
+  line-height: 1;
+  color: var(--vermelho);
+}
+
+.carta-rei.menor .letra {
+  font-size: 48px;
+}
+
+.carta-rei.ninguem {
+  background: var(--borda-forte);
+  rotate: -3deg;
+}
+
+.carta-rei.ninguem .letra {
+  color: var(--texto-3);
+}
+
+.canto {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--vermelho);
+}
+
+.canto.baixo {
+  top: auto;
+  left: auto;
+  right: 10px;
+  bottom: 8px;
+  rotate: 180deg;
+}
+
+.situacao {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 16px;
+  background: var(--painel);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--texto-2);
+}
+
+.situacao b {
+  font-size: 15px;
+}
+
+.situacao a {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--creme);
+}
+
+.situacao.ok {
+  border-color: #2e6b3a;
+  background: #1f2a1f;
+}
+
+.situacao.ok b {
+  color: #7ed08f;
+}
+
+.situacao.atencao {
+  border-color: var(--amarelo);
+  background: #2a2118;
+}
+
+.situacao.atencao b {
+  color: var(--amarelo);
+}
+
+.situacao.problema {
+  border-color: var(--vermelho);
+  background: #2a1714;
+}
+
+.situacao.problema b {
+  color: var(--vermelho-claro);
+}
+
+.cartao.placar-final {
+  gap: 0;
+  margin: 0;
+  padding: 6px 14px;
+  list-style: none;
+}
+
+.placar-final li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  border-bottom: 1px solid var(--borda);
+  font-weight: 500;
+}
+
+.placar-final li:last-child {
+  border-bottom: 0;
+}
+
+.placar-final li.lider {
+  font-weight: 700;
+}
+
+.posicao {
+  width: 22px;
+  font-size: 13px;
+  color: var(--texto-3);
+}
+
+.placar-final .nome {
+  flex: 1;
+}
+
+.trofeus-finais {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 34px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texto-3);
+}
+
+.lider .trofeus-finais {
+  color: var(--amarelo);
+}
