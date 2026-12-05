@@ -14,6 +14,7 @@ import { Inicio } from './telas/Inicio.tsx'
 import { Jogadores } from './telas/Jogadores.tsx'
 import { Jogo } from './telas/Jogo.tsx'
 import { Login } from './telas/Login.tsx'
+import { Mesa } from './telas/Mesa.tsx'
 import { PaginaPrivacidade } from './telas/PaginaPrivacidade.tsx'
 
 /** Na primeira vez, a pessoa escolhe entre entrar e jogar sem conta. */
@@ -34,6 +35,7 @@ export function App() {
         <Route path="/entrar" element={<Login />} />
         <Route path="/privacidade" element={<PaginaPrivacidade />} />
         <Route path="/jogadores" element={<Jogadores />} />
+        <Route path="/mesa" element={<Mesa />} />
         <Route path="/jogo" element={<Jogo />} />
         <Route path="/fim" element={<Fim />} />
         <Route path="/como" element={<Como />} />

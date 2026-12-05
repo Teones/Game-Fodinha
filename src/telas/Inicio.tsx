@@ -2,10 +2,13 @@ import { Link } from 'react-router-dom'
 import { Icone } from '../componentes/Icone.tsx'
 import { JogoEmAndamento } from '../componentes/JogoEmAndamento.tsx'
 import { LogoGrande } from '../componentes/Logo.tsx'
+import { Pendentes } from '../componentes/Pendentes.tsx'
 import { SeletorDeGrupo } from '../componentes/SeletorDeGrupo.tsx'
 import { useGrupoEscolhido, useJogadores } from '../dados/aoVivo.ts'
 import { useConta } from '../dados/auth.ts'
+import { useFila } from '../dados/fila.ts'
 import { useDividasAvulsas, useHistoricoAvulso, useJogoSalvo } from '../dados/jogoAtual.ts'
+import { dividaComPendentes } from '../jogo/dividas.ts'
 import { jogadoresAtivos } from '../jogo/grupo.ts'
 import './Inicio.css'
 
@@ -17,9 +20,13 @@ export function Inicio() {
   const historico = useHistoricoAvulso()
   const dividasAvulsas = useDividasAvulsas()
 
-  const dividas = grupo
-    ? jogadoresAtivos(jogadoresDoGrupo ?? []).filter((j) => j.divida > 0)
-    : Object.values(dividasAvulsas)
+  const fila = useFila()
+  const pendentes = fila.filter((p) => p.grupoId === grupo?.id && p.situacao === 'esperando').map((p) => p.resultado)
+  const dividas = (
+    grupo
+      ? jogadoresAtivos(jogadoresDoGrupo ?? []).map((j) => ({ nome: j.nome, divida: dividaComPendentes(j.divida, j.id, pendentes) }))
+      : Object.values(dividasAvulsas)
+  ).filter((d) => d.divida > 0)
   const primeiraVez = !conta && !jogo && historico.length === 0
   const podeConduzir = Boolean(conta && grupo && grupo.membros[conta.uid] !== 'ver')
   const novoJogoEm = podeConduzir ? '/mesa' : '/jogadores'
@@ -46,6 +53,8 @@ export function Inicio() {
         </div>
 
         <LogoGrande />
+
+        <Pendentes uid={conta?.uid} />
 
         {jogo ? (
           <JogoEmAndamento jogo={jogo} novoJogoEm={novoJogoEm} />

@@ -84,7 +84,7 @@ function Rei({ fim }: { fim: JogoEncerrado }) {
   const textos = textosDoFim(resultado)
   const maximo = lideres(resultado.jogadores)[0]?.trofeus
   const placar = [...resultado.jogadores].sort((a, b) => b.trofeus - a.trofeus)
-  const novoJogoEm = '/jogadores'
+  const novoJogoEm = fim.destino.tipo === 'grupo' ? '/mesa' : '/jogadores'
 
   return (
     <Moldura
