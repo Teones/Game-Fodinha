@@ -32,7 +32,7 @@ export default defineConfig({
   ],
   build: {
     // O Firebase é grande e vai quase todo num arquivo só.
-    chunkSizeWarningLimit: 900,
+    chunkSizeWarningLimit: 1100,
   },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
