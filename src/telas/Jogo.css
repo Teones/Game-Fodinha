@@ -142,14 +142,19 @@
 .trofeus {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 700;
+  gap: 3px;
   color: var(--texto-2);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
-.trofeus.lider {
+.trofeus.dourado {
   color: var(--amarelo);
+}
+
+.trofeus.pequeno {
+  font-size: 15px;
 }
 
 .restam {
@@ -275,4 +280,14 @@
   font-size: 17px;
   line-height: 1.35;
   text-align: center;
+}
+
+.botao.contorno {
+  min-height: 40px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--texto-3);
+  font-size: 14px;
+  font-weight: 500;
 }

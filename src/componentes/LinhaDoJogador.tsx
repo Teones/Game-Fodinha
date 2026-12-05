@@ -1,20 +1,24 @@
 import { podeComecarADever, VIDAS, type Jogador } from '../jogo/regras.ts'
-import { Coracao, Icone } from './Icone.tsx'
+import { Coracao } from './Icone.tsx'
+import { Trofeus } from './Trofeus.tsx'
 
 interface Props {
   jogador: Jogador
   comeca: boolean
   daCartas: boolean
-  lider: boolean
+  dourado: boolean // tem o troféu de líder
   aoTocarCoracao: (coracao: number) => void
   aoMudarDivida: (quanto: number) => void
 }
 
-export function LinhaDoJogador({ jogador, comeca, daCartas, lider, aoTocarCoracao, aoMudarDivida }: Props) {
+export function LinhaDoJogador({ jogador, comeca, daCartas, dourado, aoTocarCoracao, aoMudarDivida }: Props) {
   if (!jogador.vivo) {
     return (
       <div className="jogador morto">
-        <span className="jogador-nome">{jogador.nome}</span>
+        <div className="jogador-quem">
+          <span className="jogador-nome">{jogador.nome}</span>
+          <Trofeus quantos={jogador.trofeus} dourado={dourado} pequeno />
+        </div>
         <span>
           {jogador.divida > 0 && <span className="deve">💩 Deve {jogador.divida}</span>}
           Eliminado
@@ -30,12 +34,7 @@ export function LinhaDoJogador({ jogador, comeca, daCartas, lider, aoTocarCoraca
         {daCartas && <span className="da-cartas">DÁ AS CARTAS</span>}
         <span className="jogador-nome">{jogador.nome}</span>
         {comeca && <span className="so-leitor">começa a rodada</span>}
-        {jogador.trofeus > 0 && (
-          <span className={lider ? 'trofeus lider' : 'trofeus'}>
-            <Icone nome="trofeu" tamanho={14} traco={2} />
-            {jogador.trofeus}
-          </span>
-        )}
+        <Trofeus quantos={jogador.trofeus} dourado={dourado} />
       </div>
       <span className="restam">{restam}</span>
       <div className="jogador-vidas">
