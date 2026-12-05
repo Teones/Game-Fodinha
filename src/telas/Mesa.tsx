@@ -28,14 +28,14 @@ export function Mesa() {
 }
 
 function ComGrupo({ conta }: { conta: Conta }) {
-  const { grupos, grupo } = useGrupoEscolhido()
-  const jogadores = useJogadores(grupo?.id ?? null).dados
+  const { grupos, grupo, erro } = useGrupoEscolhido()
+  const { dados: jogadores, erro: erroDosJogadores } = useJogadores(grupo?.id ?? null)
   const jogo = useJogoSalvo()
 
   if (jogo) return <JogoAberto />
-  if (!grupos) return <Carregando />
+  if (!grupos) return <Carregando erro={erro} />
   if (!grupo || grupo.membros[conta.uid] === 'ver') return <Navigate to="/jogadores" replace />
-  if (!jogadores) return <Carregando />
+  if (!jogadores) return <Carregando erro={erroDosJogadores} />
   return <Montagem key={grupo.id} conta={conta} grupo={grupo} jogadores={jogadores} />
 }
 

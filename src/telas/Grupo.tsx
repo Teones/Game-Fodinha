@@ -23,15 +23,17 @@ type Aba = 'jogadores' | 'membros' | 'ajustes'
 function Pagina({ id, conta }: { id: string; conta: Conta }) {
   const [aba, setAba] = useState<Aba>('jogadores')
   const documento = useGrupo(id)
-  const jogadores = useJogadores(id).dados
+  const { dados: jogadores, erro: erroDosJogadores } = useJogadores(id)
   const jogos = useJogos(id).dados
   const grupo: DadosDoGrupo | undefined = documento.dados ? { ...documento.dados, id } : undefined
   const ehDono = Boolean(grupo?.donos.includes(conta.uid))
   const pedidos = usePedidos(ehDono ? id : null).dados ?? []
 
-  // Sem permissão, apagado, ou a pessoa saiu: volta para o início.
-  if (documento.erro || documento.dados === null || (grupo && !grupo.membros[conta.uid])) return <Navigate to="/" replace />
-  if (!grupo || !jogadores) return <Carregando />
+  // Sem permissão, apagado, ou a pessoa saiu: volta para o início. Falta de conexão não é isso.
+  if (documento.erro === 'permission-denied' || documento.dados === null || (grupo && !grupo.membros[conta.uid])) {
+    return <Navigate to="/" replace />
+  }
+  if (!grupo || !jogadores) return <Carregando erro={documento.erro ?? erroDosJogadores} />
 
   const papel = grupo.membros[conta.uid]
   const abas: [Aba, string, number][] = [

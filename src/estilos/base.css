@@ -493,3 +493,18 @@ p {
 .privacidade p b {
   color: var(--creme);
 }
+
+.cartao.sem-conexao {
+  align-self: stretch;
+  flex-shrink: 0;
+  border-color: var(--vermelho);
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.botao.principal.compacto {
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 15px;
+}

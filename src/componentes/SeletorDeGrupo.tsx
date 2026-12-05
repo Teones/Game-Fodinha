@@ -2,9 +2,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { escolherGrupo, useJogadores } from '../dados/aoVivo.ts'
+import { useConexao } from '../dados/conexao.ts'
 import type { Grupo } from '../dados/grupos.ts'
 import { jogadoresAtivos, NOME_DO_PAPEL } from '../jogo/grupo.ts'
 import { contar } from '../jogo/texto.ts'
+import { Esperando } from './Esperando.tsx'
 import { Icone } from './Icone.tsx'
 
 function Opcao({ grupo, uid, marcado, aoEscolher }: { grupo: Grupo; uid: string; marcado: boolean; aoEscolher: () => void }) {
@@ -24,9 +26,17 @@ function Opcao({ grupo, uid, marcado, aoEscolher }: { grupo: Grupo; uid: string;
   )
 }
 
-export function SeletorDeGrupo({ grupos, grupo, uid }: { grupos?: Grupo[]; grupo?: Grupo; uid: string }) {
+interface Props {
+  grupos?: Grupo[]
+  grupo?: Grupo
+  erro?: string
+  uid: string
+}
+
+export function SeletorDeGrupo({ grupos, grupo, erro, uid }: Props) {
   const [aberto, setAberto] = useState(false)
-  const nome = grupo?.nome ?? (grupos ? 'Sem grupo' : 'Carregando…')
+  const { falhando } = useConexao()
+  const nome = grupo?.nome ?? (grupos ? 'Sem grupo' : falhando || erro ? 'Sem conexão' : 'Carregando…')
 
   return (
     <>
@@ -40,6 +50,7 @@ export function SeletorDeGrupo({ grupos, grupo, uid }: { grupos?: Grupo[]; grupo
           <button className="veu" aria-label="Fechar" onClick={() => setAberto(false)} />
           <div className="menu-grupos">
             <span className="rotulo">SEUS GRUPOS</span>
+            {!grupos && <Esperando erro={erro} />}
             {grupos?.length === 0 && <span className="fraco menu-vazio">Você ainda não está em nenhum grupo.</span>}
             {grupos?.map((g) => (
               <Opcao

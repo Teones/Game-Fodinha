@@ -1,6 +1,7 @@
 // Pódio, ranking, filtros e histórico de jogos.
 import { useState } from 'react'
 import { CabecalhoComTitulo } from '../componentes/Cabecalho.tsx'
+import { Esperando } from '../componentes/Esperando.tsx'
 import { Icone } from '../componentes/Icone.tsx'
 import { useDadosDoRanking } from '../dados/ranking.ts'
 import { jogadoresAtivos, type JogadorDoGrupo } from '../jogo/grupo.ts'
@@ -11,7 +12,7 @@ import './Grupo.css'
 import './Ranking.css'
 
 export function Ranking() {
-  const { conta, grupo, jogos, jogadores } = useDadosDoRanking()
+  const { conta, grupo, jogos, jogadores, erro } = useDadosDoRanking()
   const [aba, setAba] = useState<'ranking' | 'jogos'>('ranking')
   const [periodo, setPeriodo] = useState<Periodo>('tudo')
   const [com, setCom] = useState<string[]>([])
@@ -75,7 +76,7 @@ export function Ranking() {
       )}
 
       <div className="rolagem aba">
-        {carregando && <span className="fraco centro">Carregando…</span>}
+        {carregando && <Esperando erro={erro} />}
         {!carregando && vazio && (
           <p className="cartao tracejado centro vazio">
             <span>

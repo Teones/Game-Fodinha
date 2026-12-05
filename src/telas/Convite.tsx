@@ -48,7 +48,7 @@ export function Convite() {
   const conta = useConta()
   const convite = useDocumento<DadosDoConvite>(temFirebase ? `convite/${codigo}` : null, () => refConvite(db, codigo), false)
 
-  const semInternet = convite.erro === 'unavailable' || (!navigator.onLine && !convite.dados)
+  const semInternet = !navigator.onLine && !convite.dados
   if (semInternet) {
     return (
       <Moldura rodape={inicio}>
@@ -60,8 +60,8 @@ export function Convite() {
   }
 
   const vencido = convite.dados && !conviteValendo(convite.dados)
-  // O banco nega a leitura de convite vencido ou apagado.
-  if (!temFirebase || convite.erro || convite.dados === null || vencido) {
+  // O banco nega a leitura de convite vencido ou apagado. Outras falhas são de conexão.
+  if (!temFirebase || convite.erro === 'permission-denied' || convite.dados === null || vencido) {
     return (
       <Moldura rodape={inicio}>
         <Aviso icone="semLink" titulo="Esse link não vale mais">
@@ -70,7 +70,7 @@ export function Convite() {
       </Moldura>
     )
   }
-  if (!convite.dados || conta === undefined) return <Carregando />
+  if (!convite.dados || conta === undefined) return <Carregando erro={convite.erro} />
   return <Chamado codigo={codigo} convite={convite.dados} conta={conta} />
 }
 

@@ -123,12 +123,6 @@
   background: var(--fundo);
 }
 
-.botao.principal.compacto {
-  min-height: 48px;
-  border-radius: 14px;
-  font-size: 15px;
-}
-
 .pilula.removivel {
   padding-right: 4px;
   font-size: 14px;

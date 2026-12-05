@@ -4,8 +4,10 @@ import { JogoEmAndamento } from '../componentes/JogoEmAndamento.tsx'
 import { LogoGrande } from '../componentes/Logo.tsx'
 import { Pendentes } from '../componentes/Pendentes.tsx'
 import { SeletorDeGrupo } from '../componentes/SeletorDeGrupo.tsx'
+import { SemConexao } from '../componentes/SemConexao.tsx'
 import { useGrupoEscolhido, useJogadores } from '../dados/aoVivo.ts'
 import { useConta } from '../dados/auth.ts'
+import { useConexao } from '../dados/conexao.ts'
 import { useFila } from '../dados/fila.ts'
 import { useDividasAvulsas, useHistoricoAvulso, useJogoSalvo } from '../dados/jogoAtual.ts'
 import { useDadosDoRanking } from '../dados/ranking.ts'
@@ -17,7 +19,8 @@ import './Inicio.css'
 
 export function Inicio() {
   const conta = useConta()
-  const { grupos, grupo } = useGrupoEscolhido()
+  const conexao = useConexao()
+  const { grupos, grupo, erro } = useGrupoEscolhido()
   const jogadoresDoGrupo = useJogadores(grupo?.id ?? null).dados
   const jogo = useJogoSalvo()
   const historico = useHistoricoAvulso()
@@ -43,7 +46,7 @@ export function Inicio() {
         <div className="inicio-topo">
           {conta ? (
             <>
-              <SeletorDeGrupo grupos={grupos} grupo={grupo} uid={conta.uid} />
+              <SeletorDeGrupo grupos={grupos} grupo={grupo} erro={erro} uid={conta.uid} />
               <Link className="avatar" to="/conta" aria-label="Sua conta">
                 {conta.nome.charAt(0)}
               </Link>
@@ -61,6 +64,7 @@ export function Inicio() {
         <LogoGrande />
 
         <Pendentes uid={conta?.uid} />
+        {conta && (conexao.falhando || erro) && <SemConexao />}
 
         {jogo ? (
           <JogoEmAndamento jogo={jogo} novoJogoEm={novoJogoEm} />

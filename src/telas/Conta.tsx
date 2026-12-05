@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { CabecalhoComTitulo } from '../componentes/Cabecalho.tsx'
 import { BotaoDoisToques } from '../componentes/BotaoDoisToques.tsx'
+import { Esperando } from '../componentes/Esperando.tsx'
 import { Privacidade } from '../componentes/Privacidade.tsx'
 import { SoComConta } from '../componentes/SoComConta.tsx'
 import { useMeusGrupos } from '../dados/aoVivo.ts'
@@ -16,7 +17,7 @@ export function Conta() {
 }
 
 function Pagina({ conta }: { conta: DadosDaConta }) {
-  const grupos = useMeusGrupos().dados
+  const { dados: grupos, erro } = useMeusGrupos()
   const navegar = useNavigate()
   const presos = useFila().filter((p) => p.uid === conta.uid).length
 
@@ -40,7 +41,7 @@ function Pagina({ conta }: { conta: DadosDaConta }) {
               <span className={`pilula ${g.membros[conta.uid]}`}>{NOME_DO_PAPEL[g.membros[conta.uid]]}</span>
             </Link>
           ))}
-          {!grupos && <span className="fraco">Carregando…</span>}
+          {!grupos && <Esperando erro={erro} />}
           {grupos?.length === 0 && <span className="fraco">Nenhum grupo ainda.</span>}
           <Link to="/grupo/novo">
             <b>+ Criar grupo</b>
