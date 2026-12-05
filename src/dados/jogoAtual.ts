@@ -83,3 +83,7 @@ export function encerrar(desempate?: Desempate): void {
   gravar('fim', { resultado, destino: jogo.destino })
   gravar('jogo', null)
 }
+
+export function apagarDoHistorico(id: string): void {
+  gravar('historico', ler('historico', SEM_HISTORICO).filter((r) => r.id !== id))
+}
