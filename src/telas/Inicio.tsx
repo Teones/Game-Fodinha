@@ -34,7 +34,8 @@ export function Inicio() {
   const lider = calcularRanking(ranking.jogos ?? [], ranking.jogadores ?? [])[0]
   const primeiraVez = !conta && !jogo && historico.length === 0
   const podeConduzir = Boolean(conta && grupo && grupo.membros[conta.uid] !== 'ver')
-  const novoJogoEm = podeConduzir ? '/mesa' : '/jogadores'
+  // Com os grupos ainda carregando, a tela da mesa espera e redireciona se for o caso.
+  const novoJogoEm = podeConduzir || (conta && !grupos) ? '/mesa' : '/jogadores'
 
   return (
     <main className="tela">
