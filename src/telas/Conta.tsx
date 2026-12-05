@@ -5,8 +5,10 @@ import { Privacidade } from '../componentes/Privacidade.tsx'
 import { SoComConta } from '../componentes/SoComConta.tsx'
 import { useMeusGrupos } from '../dados/aoVivo.ts'
 import { sair } from '../dados/auth.ts'
+import { useFila } from '../dados/fila.ts'
 import type { Conta as DadosDaConta } from '../dados/grupos.ts'
 import { NOME_DO_PAPEL } from '../jogo/grupo.ts'
+import { ExcluirConta } from './ExcluirConta.tsx'
 import './Conta.css'
 
 export function Conta() {
@@ -16,6 +18,7 @@ export function Conta() {
 function Pagina({ conta }: { conta: DadosDaConta }) {
   const grupos = useMeusGrupos().dados
   const navegar = useNavigate()
+  const presos = useFila().filter((p) => p.uid === conta.uid).length
 
   return (
     <main className="tela">
@@ -48,7 +51,7 @@ function Pagina({ conta }: { conta: DadosDaConta }) {
 
         <section className="cartao">
           <BotaoDoisToques
-            confirmacao="Toque de novo pra sair"
+            confirmacao={presos ? 'Tem resultado esperando: só sobe quando você voltar. Sair mesmo?' : 'Toque de novo pra sair'}
             aoConfirmar={async () => {
               await sair()
               navegar('/', { replace: true })
@@ -56,6 +59,7 @@ function Pagina({ conta }: { conta: DadosDaConta }) {
           >
             Sair da conta
           </BotaoDoisToques>
+          <ExcluirConta conta={conta} grupos={grupos} />
         </section>
       </div>
     </main>

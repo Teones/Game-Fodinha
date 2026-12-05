@@ -20,6 +20,9 @@ export function Privacidade() {
         <b>Sem conta:</b> os jogos avulsos ficam só neste celular.
       </p>
       <p>
+        <b>Quer apagar?</b> Em Sua conta dá pra excluir a conta e os dados. O dono apaga jogadores, jogos ou o grupo inteiro.
+      </p>
+      <p>
         <b>Responsável:</b> Teones Alex{CONTATO && <> · <a href={`mailto:${CONTATO}`}>{CONTATO}</a></>}
       </p>
     </section>
