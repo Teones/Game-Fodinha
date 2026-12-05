@@ -1,0 +1,66 @@
+.rolagem.login {
+  gap: 18px;
+  padding: 34px 22px 22px;
+}
+
+.login-titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-titulo p {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--texto-3);
+}
+
+.cartao.vantagens {
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  list-style: none;
+}
+
+.vantagens li {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.vantagens svg {
+  flex-shrink: 0;
+  color: var(--vermelho);
+}
+
+.vantagens li span span {
+  color: var(--texto-3);
+}
+
+.login-botoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.botao.sem-conta {
+  flex-direction: column;
+  gap: 1px;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+.sem-conta small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--texto-3);
+}
+
+.login .botao-texto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--texto-3);
+}

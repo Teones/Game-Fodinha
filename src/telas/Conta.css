@@ -1,0 +1,53 @@
+.rolagem.conta {
+  padding: 8px 16px 20px;
+}
+
+.quem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 4px 4px;
+}
+
+.avatar.grande {
+  width: 60px;
+  height: 60px;
+  font-size: 26px;
+}
+
+.quem > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quem b {
+  font-size: 20px;
+}
+
+.quem small {
+  font-size: 13px;
+  color: var(--texto-3);
+  overflow-wrap: anywhere;
+}
+
+.cartao.meus-grupos {
+  gap: 0;
+  padding: 14px 12px 6px;
+}
+
+.meus-grupos a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 50px;
+  border-bottom: 1px solid var(--borda);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.meus-grupos a:last-child {
+  border-bottom: 0;
+}
