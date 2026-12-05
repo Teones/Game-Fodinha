@@ -32,6 +32,11 @@ export interface Grupo {
   convite: ConviteDoGrupo | null
 }
 
+/** O link do grupo, se ainda estiver dentro do prazo. */
+export function conviteValendo<T extends { expira: Timestamp }>(convite: T | null | undefined): T | null {
+  return convite && convite.expira.toMillis() > Date.now() ? convite : null
+}
+
 export interface Convite {
   grupoId: string
   nomeDoGrupo: string
@@ -109,8 +114,9 @@ export function gerarConvite(db: Firestore, grupo: Grupo, quem: Conta): Promise<
 export function renomearGrupo(db: Firestore, grupo: Grupo, nome: string): Promise<void> {
   const lote = writeBatch(db)
   lote.update(refGrupo(db, grupo.id), { nome: nome.trim() })
-  if (grupo.convite && grupo.convite.expira.toMillis() > Date.now()) {
-    lote.update(refConvite(db, grupo.convite.codigo), { nomeDoGrupo: nome.trim() })
+  const valendo = conviteValendo(grupo.convite)
+  if (valendo) {
+    lote.update(refConvite(db, valendo.codigo), { nomeDoGrupo: nome.trim() })
   }
   return lote.commit()
 }
