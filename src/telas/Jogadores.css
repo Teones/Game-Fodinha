@@ -1,0 +1,95 @@
+.pergunta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pergunta > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mesa-redonda {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.mesa-feltro {
+  position: absolute;
+  inset: 16px;
+  border: 3px solid #2b5a41;
+  border-radius: 99px;
+  background: #1f3a2c;
+}
+
+.lugar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 99px;
+  background: var(--borda-forte);
+  color: var(--texto-3);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lugar.ocupado {
+  background: var(--creme);
+  color: var(--fundo);
+}
+
+.cartao.contador {
+  flex-direction: row;
+  align-items: center;
+  padding: 10px 12px 10px 16px;
+}
+
+.contador > span {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+}
+
+.contador-numero {
+  min-width: 30px;
+  font-size: 26px;
+  text-align: center;
+}
+
+.campo-jogador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.campo-jogador .campo {
+  flex: 1;
+}
+
+.numero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 99px;
+  background: var(--botao);
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.deve {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--vermelho-claro);
+}
