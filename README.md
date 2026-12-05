@@ -2,7 +2,7 @@
 
 Placar de celular para o **Fodinha**, jogo de cartas da minha turma. As cartas continuam na mesa; o app marca vidas, dívidas, troféus e ranking.
 
-**No ar:** https://fodinha-app.web.app (dá para instalar como app, e o placar funciona sem internet).
+**No ar:** https://fodinha-cartas.web.app (dá para instalar como app, e o placar funciona sem internet).
 
 | Início | Quem vai jogar | Placar | Fim de jogo | Ranking |
 |---|---|---|---|---|
