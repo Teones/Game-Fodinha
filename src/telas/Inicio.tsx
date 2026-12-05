@@ -8,8 +8,11 @@ import { useGrupoEscolhido, useJogadores } from '../dados/aoVivo.ts'
 import { useConta } from '../dados/auth.ts'
 import { useFila } from '../dados/fila.ts'
 import { useDividasAvulsas, useHistoricoAvulso, useJogoSalvo } from '../dados/jogoAtual.ts'
+import { useDadosDoRanking } from '../dados/ranking.ts'
 import { dividaComPendentes } from '../jogo/dividas.ts'
 import { jogadoresAtivos } from '../jogo/grupo.ts'
+import { calcularRanking } from '../jogo/ranking.ts'
+import { contar } from '../jogo/texto.ts'
 import './Inicio.css'
 
 export function Inicio() {
@@ -27,6 +30,8 @@ export function Inicio() {
       ? jogadoresAtivos(jogadoresDoGrupo ?? []).map((j) => ({ nome: j.nome, divida: dividaComPendentes(j.divida, j.id, pendentes) }))
       : Object.values(dividasAvulsas)
   ).filter((d) => d.divida > 0)
+  const ranking = useDadosDoRanking()
+  const lider = calcularRanking(ranking.jogos ?? [], ranking.jogadores ?? [])[0]
   const primeiraVez = !conta && !jogo && historico.length === 0
   const podeConduzir = Boolean(conta && grupo && grupo.membros[conta.uid] !== 'ver')
   const novoJogoEm = podeConduzir ? '/mesa' : '/jogadores'
@@ -72,7 +77,9 @@ export function Inicio() {
           <Link className="atalho" to="/ranking">
             <Icone nome="ranking" traco={2} />
             <b>Ranking</b>
-            <small>Aparece depois do primeiro jogo</small>
+            <small>
+              {lider ? `Rei: ${lider.nome} · ${contar(lider.vitorias, 'vitória', 'vitórias')}` : 'Aparece depois do primeiro jogo'}
+            </small>
           </Link>
           <Link className={primeiraVez ? 'atalho chamativo' : 'atalho'} to="/como">
             <Icone nome="livro" traco={2} />
