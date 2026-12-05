@@ -3,6 +3,8 @@ import { collection, onSnapshot, query, where, type DocumentData, type DocumentR
 import { useEffect, useState } from 'react'
 import type { JogadorDoGrupo } from '../jogo/grupo.ts'
 import { useConta } from './auth.ts'
+import { conexaoFalhou, conexaoRespondeu, pararConexao, useConexao } from './conexao.ts'
+import { escutar } from './escuta.ts'
 import { db } from './firebase.ts'
 import { refGrupo, refJogadores, refJogos, refPedido, refPedidos, type Grupo, type Pedido } from './grupos.ts'
 import { lerJogo, type JogoDoGrupo } from './jogos.ts'
@@ -14,37 +16,29 @@ export interface AoVivo<T> {
   doCache?: boolean
 }
 
-// Logo depois de criar um grupo ou ser aprovado, a leitura pode chegar ao servidor antes da gravação
-// e ser recusada. O Firestore desiste na primeira recusa, então tentamos de novo.
-const ESPERAS = [500, 1000, 2000, 4000, 8000]
-
 function useAssinatura<T>(chave: string | null, assinar: (entregar: (a: AoVivo<T>) => void) => () => void, insistir = true): AoVivo<T> {
-  const [estado, setEstado] = useState<{ chave: string | null; valor: AoVivo<T> }>({ chave: null, valor: {} })
+  const [estado, setEstado] = useState<{ chave: string | null; rodada: number; valor: AoVivo<T> }>({ chave: null, rodada: 0, valor: {} })
+  const { rodada } = useConexao()
   useEffect(() => {
     if (chave === null) return
-    let parar = () => {}
-    let relogio = 0
-    let recusas = 0
-    function ligar() {
-      parar = assinar((valor) => {
-        if (valor.erro && insistir && recusas < ESPERAS.length) {
-          relogio = window.setTimeout(ligar, ESPERAS[recusas++])
-          return
-        }
-        if (!valor.erro) recusas = 0
-        setEstado({ chave, valor })
-      })
-    }
-    ligar()
-    return () => {
-      clearTimeout(relogio)
-      parar()
-    }
+    return escutar<AoVivo<T>>({
+      assinar,
+      // Uma falha não apaga o que já estava na tela.
+      entregar: (valor) =>
+        setEstado((antes) => ({ chave, rodada, valor: valor.erro && antes.chave === chave ? { ...antes.valor, ...valor } : valor })),
+      insistirNaRecusa: insistir,
+      comInternet: () => navigator.onLine,
+      aoResponder: conexaoRespondeu,
+      aoFalhar: conexaoFalhou,
+      aoDesistir: pararConexao,
+    })
     // `assinar` muda a cada desenho; quem manda é a chave.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [chave])
+  }, [chave, rodada])
   // Enquanto a chave nova não respondeu, não mostra o resultado da antiga.
-  return estado.chave === chave ? estado.valor : {}
+  if (estado.chave !== chave) return {}
+  // Depois de "Tentar de novo", o erro da rodada anterior deixa de valer.
+  return estado.rodada === rodada ? estado.valor : { ...estado.valor, erro: undefined }
 }
 
 function useLista<T>(chave: string | null, consulta: () => Query, converter: (id: string, d: DocumentData) => T) {
@@ -94,7 +88,7 @@ export function useGrupoEscolhido() {
   const grupos = useMeusGrupos()
   const escolhido = useLocal('grupo', NENHUM)
   const grupo = grupos.dados?.find((g) => g.id === escolhido) ?? grupos.dados?.[0]
-  return { grupos: grupos.dados, grupo }
+  return { grupos: grupos.dados, grupo, erro: grupos.erro }
 }
 
 export const escolherGrupo = (id: string) => gravar('grupo', id)

@@ -1,6 +1,7 @@
 // Manda a fila para o banco sozinho: ao abrir o app, ao voltar a internet e ao entrar na conta.
 import { waitForPendingWrites } from 'firebase/firestore'
 import { aoMudarConta, contaAtual } from './auth.ts'
+import { conexaoAtual } from './conexao.ts'
 import { lerFila, marcarNaFila, PEDIR_ENVIO, tirarDaFila } from './fila.ts'
 import { db, temFirebase } from './firebase.ts'
 import { perdeuAcesso, registrarJogo } from './jogos.ts'
@@ -16,7 +17,7 @@ let enviando = false
 
 export async function enviarFila(): Promise<void> {
   const conta = contaAtual()
-  if (enviando || !conta || !navigator.onLine) return
+  if (enviando || !conta || !navigator.onLine || conexaoAtual().parada) return
   enviando = true
   try {
     for (const pendente of lerFila()) {
