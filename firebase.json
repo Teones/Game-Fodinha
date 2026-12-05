@@ -4,7 +4,7 @@
     "indexes": "firestore.indexes.json"
   },
   "hosting": {
-    "site": "fodinha-app",
+    "site": "fodinha-cartas",
     "public": "dist",
     "ignore": ["**/.*"],
     "rewrites": [{ "source": "**", "destination": "/index.html" }],
