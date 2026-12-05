@@ -1,0 +1,35 @@
+# Rascunho e dados reais: nunca versionar
+referencia/
+fodinha-copia*.json
+fodinha-resultado*.json
+
+# Instruções locais do assistente
+CLAUDE.md
+.claude/
+
+# Segredos e configuração local
+.env*
+.firebaserc
+*serviceAccount*.json
+*service-account*.json
+*.pem
+*.key
+
+# Dependências e saída de build
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+
+# Firebase
+.firebase/
+*-debug.log
+
+# Logs, editor e sistema
+*.log
+*.local
+.vscode/
+.idea/
+.DS_Store
+*.sw?

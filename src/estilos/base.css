@@ -1,0 +1,99 @@
+:root {
+  --fundo: #141210;
+  --painel: #1f1b18;
+  --borda: #2f2a27;
+  --borda-forte: #3a3531;
+  --botao: #2f2a27;
+  --vermelho: #e0402f;
+  --vermelho-escuro: #4a1f1a;
+  --vermelho-claro: #ff8a7a;
+  --creme: #f6f3ee;
+  --texto-2: #c9c1b8;
+  --texto-3: #a39b92;
+  --amarelo: #f1c40f;
+  --azul: #2f5b8a;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--creme);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+button,
+input {
+  font-family: inherit;
+  color: var(--creme);
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+a {
+  color: inherit;
+}
+
+input::placeholder {
+  color: #6f675f;
+}
+
+input:focus,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--vermelho);
+  outline-offset: 1px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.tela {
+  position: relative;
+  max-width: 480px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* A parte do meio, que rola. */
+.rolagem {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 20px 20px;
+}
+
+.rolagem > * {
+  flex-shrink: 0;
+}
+
+.rodape {
+  padding: 12px 20px 20px;
+  border-top: 1px solid var(--borda);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
