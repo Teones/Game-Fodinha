@@ -5,11 +5,14 @@ import { Cabecalho } from '../componentes/Cabecalho.tsx'
 import { Icone } from '../componentes/Icone.tsx'
 import { MesaRedonda } from '../componentes/MesaRedonda.tsx'
 import { Sorteio } from '../componentes/Sorteio.tsx'
+import { useGrupoEscolhido } from '../dados/aoVivo.ts'
+import { useConta } from '../dados/auth.ts'
 import { comecarJogo, useDividasAvulsas, useJogoSalvo } from '../dados/jogoAtual.ts'
 import { normalizar, TAMANHO_DO_NOME } from '../jogo/apelidos.ts'
 import { nomesRepetidos, participantesAvulsos, problemaNosNomes } from '../jogo/avulso.ts'
 import { MAX_JOGADORES, MIN_JOGADORES } from '../jogo/regras.ts'
 import { JogoAberto } from '../componentes/JogoAberto.tsx'
+import { TipoDeJogo } from '../componentes/TipoDeJogo.tsx'
 import './Jogadores.css'
 
 export function Jogadores() {
@@ -20,6 +23,9 @@ export function Jogadores() {
   const dividas = useDividasAvulsas()
   const jogo = useJogoSalvo()
   const navegar = useNavigate()
+  const conta = useConta()
+  const { grupo } = useGrupoEscolhido()
+  const grupoParaConduzir = conta && grupo && grupo.membros[conta.uid] !== 'ver' ? grupo : undefined
 
   const lista = nomes.slice(0, quantos).map((n) => n.trim())
   const problema = problemaNosNomes(lista)
@@ -47,6 +53,7 @@ export function Jogadores() {
     <main className="tela">
       <Cabecalho voltarPara="/" />
       <div className="rolagem">
+        {grupoParaConduzir && <TipoDeJogo grupoNome={grupoParaConduzir.nome} atual="avulso" />}
         <div className="pergunta">
           <div>
             <h1 className="titulo">Quem vai jogar?</h1>
