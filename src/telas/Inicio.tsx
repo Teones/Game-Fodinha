@@ -2,21 +2,47 @@ import { Link } from 'react-router-dom'
 import { Icone } from '../componentes/Icone.tsx'
 import { JogoEmAndamento } from '../componentes/JogoEmAndamento.tsx'
 import { LogoGrande } from '../componentes/Logo.tsx'
+import { SeletorDeGrupo } from '../componentes/SeletorDeGrupo.tsx'
+import { useGrupoEscolhido, useJogadores } from '../dados/aoVivo.ts'
+import { useConta } from '../dados/auth.ts'
 import { useDividasAvulsas, useHistoricoAvulso, useJogoSalvo } from '../dados/jogoAtual.ts'
+import { jogadoresAtivos } from '../jogo/grupo.ts'
 import './Inicio.css'
 
 export function Inicio() {
+  const conta = useConta()
+  const { grupos, grupo } = useGrupoEscolhido()
+  const jogadoresDoGrupo = useJogadores(grupo?.id ?? null).dados
   const jogo = useJogoSalvo()
   const historico = useHistoricoAvulso()
-  const dividas = Object.values(useDividasAvulsas())
-  const primeiraVez = !jogo && historico.length === 0
-  const novoJogoEm = '/jogadores'
+  const dividasAvulsas = useDividasAvulsas()
+
+  const dividas = grupo
+    ? jogadoresAtivos(jogadoresDoGrupo ?? []).filter((j) => j.divida > 0)
+    : Object.values(dividasAvulsas)
+  const primeiraVez = !conta && !jogo && historico.length === 0
+  const podeConduzir = Boolean(conta && grupo && grupo.membros[conta.uid] !== 'ver')
+  const novoJogoEm = podeConduzir ? '/mesa' : '/jogadores'
 
   return (
     <main className="tela">
       <div className="rolagem inicio">
         <div className="inicio-topo">
-          <span className="fraco">Jogando sem conta</span>
+          {conta ? (
+            <>
+              <SeletorDeGrupo grupos={grupos} grupo={grupo} uid={conta.uid} />
+              <Link className="avatar" to="/conta" aria-label="Sua conta">
+                {conta.nome.charAt(0)}
+              </Link>
+            </>
+          ) : (
+            <>
+              <span className="fraco">Jogando sem conta</span>
+              <Link className="entrar" to="/entrar">
+                Entrar
+              </Link>
+            </>
+          )}
         </div>
 
         <LogoGrande />
@@ -55,6 +81,14 @@ export function Inicio() {
               O app marca <b>vidas, dívidas e troféus</b>. As cartas continuam na mesa, de verdade.
             </span>
           </p>
+        )}
+
+        {grupos?.length === 0 && (
+          <Link className="cartao tracejado" to="/grupo/novo">
+            <span>
+              <b>Crie um grupo</b> pra guardar o ranking e as dívidas da turma. Ou abra o link de convite que te mandaram.
+            </span>
+          </Link>
         )}
 
         <p className="assinatura">Um rei por jogo. O resto é merda.</p>

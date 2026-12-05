@@ -172,3 +172,130 @@
   background: var(--vermelho-escuro);
   font-size: 14px;
 }
+
+a.cartao {
+  text-decoration: none;
+}
+
+.entrar {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--borda);
+  border-radius: 99px;
+  background: var(--painel);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.grupo-atual {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 270px;
+  min-height: 40px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 99px;
+  background: var(--painel);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.grupo-atual svg {
+  flex-shrink: 0;
+}
+
+.grupo-atual svg:first-child {
+  color: var(--vermelho);
+}
+
+.grupo-atual span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.veu {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.menu-grupos {
+  position: absolute;
+  top: calc(70px + env(safe-area-inset-top));
+  right: 16px;
+  left: 16px;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 75%;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 18px;
+  background: var(--painel);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+.menu-grupos > .rotulo,
+.menu-vazio {
+  padding: 8px 10px 4px;
+}
+
+.menu-grupos hr {
+  width: 100%;
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--borda);
+}
+
+.menu-grupos a,
+.opcao {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+}
+
+.menu-grupos a svg,
+.opcao svg {
+  color: var(--vermelho);
+}
+
+.opcao {
+  justify-content: space-between;
+  min-height: 52px;
+}
+
+.opcao.marcada {
+  background: #2a2420;
+}
+
+.opcao span {
+  display: flex;
+  flex-direction: column;
+}
+
+.opcao b {
+  font-size: 16px;
+}
+
+.opcao small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--texto-3);
+}
