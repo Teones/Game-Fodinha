@@ -46,7 +46,7 @@ const inicio = (
 export function Convite() {
   const codigo = useParams().codigo!.toUpperCase()
   const conta = useConta()
-  const convite = useDocumento<DadosDoConvite>(temFirebase ? `convite/${codigo}` : null, () => refConvite(db, codigo))
+  const convite = useDocumento<DadosDoConvite>(temFirebase ? `convite/${codigo}` : null, () => refConvite(db, codigo), false)
 
   const semInternet = convite.erro === 'unavailable' || (!navigator.onLine && !convite.dados)
   if (semInternet) {

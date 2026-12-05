@@ -14,11 +14,32 @@ export interface AoVivo<T> {
   doCache?: boolean
 }
 
-function useAssinatura<T>(chave: string | null, assinar: (entregar: (a: AoVivo<T>) => void) => () => void): AoVivo<T> {
+// Logo depois de criar um grupo ou ser aprovado, a leitura pode chegar ao servidor antes da gravação
+// e ser recusada. O Firestore desiste na primeira recusa, então tentamos de novo.
+const ESPERAS = [500, 1000, 2000, 4000, 8000]
+
+function useAssinatura<T>(chave: string | null, assinar: (entregar: (a: AoVivo<T>) => void) => () => void, insistir = true): AoVivo<T> {
   const [estado, setEstado] = useState<{ chave: string | null; valor: AoVivo<T> }>({ chave: null, valor: {} })
   useEffect(() => {
     if (chave === null) return
-    return assinar((valor) => setEstado({ chave, valor }))
+    let parar = () => {}
+    let relogio = 0
+    let recusas = 0
+    function ligar() {
+      parar = assinar((valor) => {
+        if (valor.erro && insistir && recusas < ESPERAS.length) {
+          relogio = window.setTimeout(ligar, ESPERAS[recusas++])
+          return
+        }
+        if (!valor.erro) recusas = 0
+        setEstado({ chave, valor })
+      })
+    }
+    ligar()
+    return () => {
+      clearTimeout(relogio)
+      parar()
+    }
     // `assinar` muda a cada desenho; quem manda é a chave.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [chave])
@@ -41,7 +62,7 @@ function useLista<T>(chave: string | null, consulta: () => Query, converter: (id
   )
 }
 
-export function useDocumento<T>(chave: string | null, ref: () => DocumentReference) {
+export function useDocumento<T>(chave: string | null, ref: () => DocumentReference, insistir = true) {
   return useAssinatura<T | null>(chave, (entregar) =>
     onSnapshot(
       ref(),
@@ -52,6 +73,7 @@ export function useDocumento<T>(chave: string | null, ref: () => DocumentReferen
       },
       (e) => entregar({ erro: e.code }),
     ),
+    insistir,
   )
 }
 
