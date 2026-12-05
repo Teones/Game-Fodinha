@@ -1,9 +1,144 @@
 rules_version = '2';
 
+// Grupo é privado: nada é público e não há busca. Só membros leem.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    function logado() {
+      return request.auth != null;
+    }
+
+    function grupo(g) {
+      return get(/databases/$(database)/documents/grupos/$(g)).data;
+    }
+
+    // Como o grupo vai ficar depois do lote inteiro (usado quando o grupo está sendo criado junto).
+    function grupoDepois(g) {
+      return getAfter(/databases/$(database)/documents/grupos/$(g)).data;
+    }
+
+    function ehMembro(dados) {
+      return logado() && request.auth.uid in dados.membros;
+    }
+
+    function ehDono(dados) {
+      return ehMembro(dados) && request.auth.uid in dados.donos;
+    }
+
+    function podeConduzir(dados) {
+      return ehDono(dados) || (ehMembro(dados) && dados.membros[request.auth.uid] == 'condutor');
+    }
+
+    function grupoValido(d) {
+      let campos = ['nome', 'donos', 'membros', 'membrosIds', 'perfis', 'minJogadores', 'convite'];
+      return d.keys().hasOnly(campos) && d.keys().hasAll(campos)
+        && d.nome is string && d.nome.size() >= 1 && d.nome.size() <= 30
+        && d.minJogadores is int && d.minJogadores >= 2 && d.minJogadores <= 10
+        && d.membros is map && d.perfis is map && d.donos is list && d.membrosIds is list
+        // sempre existe pelo menos um dono: o último não sai nem se rebaixa
+        && d.donos.size() >= 1
+        && d.membros.keys().hasAll(d.donos)
+        && d.membrosIds.size() == d.membros.size()
+        && d.membrosIds.toSet() == d.membros.keys().toSet()
+        && d.perfis.keys().toSet() == d.membros.keys().toSet()
+        && d.membros.values().toSet().difference(['dono', 'condutor', 'ver'].toSet()).size() == 0;
+    }
+
+    // Qualquer membro pode tirar a si mesmo, sem mexer em mais nada.
+    function saindo() {
+      let uid = request.auth.uid;
+      let antes = resource.data;
+      let depois = request.resource.data;
+      return ehMembro(antes) && grupoValido(depois)
+        && depois.diff(antes).affectedKeys().hasOnly(['membros', 'membrosIds', 'donos', 'perfis'])
+        && !(uid in depois.membros)
+        && depois.membros.diff(antes.membros).affectedKeys().hasOnly([uid])
+        && depois.perfis.diff(antes.perfis).affectedKeys().hasOnly([uid])
+        && depois.donos.toSet() == antes.donos.toSet().difference([uid].toSet());
+    }
+
+    match /grupos/{g} {
+      allow read: if logado() && request.auth.uid in resource.data.membrosIds;
+      allow create: if logado() && grupoValido(request.resource.data)
+        && request.resource.data.donos == [request.auth.uid]
+        && request.resource.data.membrosIds == [request.auth.uid];
+      allow update: if (ehDono(resource.data) && grupoValido(request.resource.data)) || saindo();
+      allow delete: if ehDono(resource.data);
+
+      function jogadorValido(d) {
+        return d.keys().hasOnly(['nome', 'apelidos', 'divida', 'mescladoEm'])
+          && d.nome is string && d.nome.size() >= 1 && d.nome.size() <= 30
+          && d.apelidos is list && d.apelidos.size() <= 40
+          && d.divida is int && d.divida >= 0 && d.divida <= 999
+          && (!('mescladoEm' in d) || d.mescladoEm is string);
+      }
+
+      match /jogadores/{j} {
+        allow read: if ehMembro(grupo(g));
+        allow create, update: if podeConduzir(grupoDepois(g)) && jogadorValido(request.resource.data);
+        allow delete: if ehDono(grupo(g));
+      }
+
+      function jogoValido(d) {
+        let campos = ['data', 'jogadores', 'vencedores', 'contaNoRanking', 'minJogadores', 'criadoPor', 'criadoEm'];
+        return d.keys().hasOnly(campos) && d.keys().hasAll(campos)
+          && d.data is timestamp && d.criadoEm is timestamp && d.criadoPor is string
+          && d.jogadores is list && d.jogadores.size() >= 3 && d.jogadores.size() <= 10
+          && d.vencedores is list && d.vencedores.size() <= d.jogadores.size()
+          && d.minJogadores is int && d.minJogadores >= 2 && d.minJogadores <= 10
+          && d.contaNoRanking == (d.jogadores.size() >= d.minJogadores);
+      }
+
+      match /jogos/{id} {
+        allow read: if ehMembro(grupo(g));
+        // O condutor registra em seu próprio nome e na hora; o dono também pode restaurar uma cópia.
+        allow create: if jogoValido(request.resource.data) && (
+          ehDono(grupo(g))
+          || (podeConduzir(grupo(g))
+              && request.resource.data.criadoPor == request.auth.uid
+              && request.resource.data.criadoEm == request.time));
+        // Resultado enviado é imutável para o condutor.
+        allow update: if ehDono(grupo(g)) && jogoValido(request.resource.data);
+        allow delete: if ehDono(grupo(g));
+      }
+
+      match /pedidos/{uid} {
+        allow read: if logado() && (request.auth.uid == uid || ehDono(grupo(g)));
+        // Só pede quem tem o link que está valendo.
+        allow create: if logado() && request.auth.uid == uid
+          && !(uid in grupo(g).membros)
+          && request.resource.data.keys().hasOnly(['uid', 'nome', 'email', 'codigo', 'criadoEm'])
+          && request.resource.data.uid == uid
+          && request.resource.data.nome is string && request.resource.data.nome.size() <= 100
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.criadoEm == request.time
+          && grupo(g).convite != null
+          && request.resource.data.codigo == grupo(g).convite.codigo
+          && grupo(g).convite.expira > request.time;
+        allow delete: if logado() && (request.auth.uid == uid || ehDono(grupo(g)));
+      }
+    }
+
+    // Para a pessoa achar os próprios pedidos quando for excluir a conta.
+    match /{caminho=**}/pedidos/{p} {
+      allow read: if logado() && resource.data.uid == request.auth.uid;
+    }
+
+    match /convites/{codigo} {
+      // Só quem tem o código lê, e só enquanto vale. Ninguém lista.
+      allow get: if resource.data.expira > request.time;
+      allow create: if logado() && codigo.size() >= 10
+        && request.resource.data.keys().hasOnly(['grupoId', 'nomeDoGrupo', 'quemConvidou', 'criadoPor', 'expira'])
+        && request.resource.data.criadoPor == request.auth.uid
+        && ehDono(grupoDepois(request.resource.data.grupoId))
+        && grupoDepois(request.resource.data.grupoId).convite.codigo == codigo
+        && grupoDepois(request.resource.data.grupoId).convite.expira == request.resource.data.expira
+        && grupoDepois(request.resource.data.grupoId).nome == request.resource.data.nomeDoGrupo
+        && request.resource.data.quemConvidou is string && request.resource.data.quemConvidou.size() <= 100
+        && request.resource.data.expira <= request.time + duration.value(8, 'd');
+      allow update: if ehDono(grupo(resource.data.grupoId))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nomeDoGrupo']);
+      allow delete: if resource == null || ehDono(grupo(resource.data.grupoId));
     }
   }
 }
